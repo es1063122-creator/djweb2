@@ -623,7 +623,7 @@
    CSV 전체 실적 표 로직
 =========================== */
 
-const CSV_URL = "https://raw.githubusercontent.com/es1063122-creator/djweb2/main/all-projects.csv";
+const CSV_URL = "./all-projects.csv";
 
 let allRows = [];
 let csvLoaded = false;
@@ -650,7 +650,10 @@ function loadCSV() {
     document.getElementById("table-loading").style.display = "block";
 
     fetch(CSV_URL)
-        .then(res => res.text())
+        .then(res => {
+            if (!res.ok) throw new Error(`CSV 요청 실패 (${res.status})`);
+            return res.text();
+        })
         .then(text => {
             parseCSV(text);
             csvLoaded = true;
@@ -692,7 +695,7 @@ function parseCSV(text) {
         }
 
         const yNum = parseInt(year, 10);
-        if (yNum < 2020 || yNum > 2025) continue; // ✅ 2020~2025만
+        if (!Number.isInteger(yNum) || yNum < 2020) continue;
 
         allRows.push({ name, type, client, owner, period, year });
     }
